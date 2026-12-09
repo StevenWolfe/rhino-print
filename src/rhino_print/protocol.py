@@ -51,7 +51,7 @@ def image_columns(img: Image.Image, tape: Tape) -> list[bytes]:
     ]
 
 
-def build_job(columns: list[bytes], tape_color: int = 0, cut: bool = True,
+def build_job(columns: list[bytes], tape_color: int = 0, cut: bool = False,
               bytes_per_line: int = HEAD_BYTES, trailer: int = TRAILER_LINES) -> bytes:
     out = bytearray([ESC, ord("C"), tape_color, ESC, ord("D"), bytes_per_line])
     for col in columns:

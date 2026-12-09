@@ -100,3 +100,16 @@ Open questions: lead and trail feed (the GPD says 75 dots), whether the Rhino wa
   Observed: the diagonal's first dots (image y=0, the MSB of the first head byte) land on the right edge as the user views the tape. The user's viewing direction relative to the feed isn't recorded, so this doesn't pin down mirroring. Next test uses asymmetric text (T5).
 - **T5 `--tape 18 "hello world"` (MSB-first, no trailer; 681 lines + `ESC E`):** Text orientation is **confirmed correct**: upright and reading left to right along the tape, not mirrored. Quality was poor: vertical strokes were crisp, but curves and horizontals were scrambled in bands, with stray dashes above and below the text. That pattern fits a **reversed bit order within each byte** (**hypothesis**; 8-dot groups flipped). Strokes that run across the tape survive such a flip, which fits. Also: the end of the T4 diagonal and the final "d" of this job came out only after the next job started. **Hypothesis:** the printer holds back the last part of a job (about a quarter inch plus a bit) until it has fed, so every job needs trailing blank lines. **Still no cut** (fourth job).
   Changes for T6 (two independent variables, with visually separate effects): `LSB_FIRST = True` in `pack_column`, and 64 blank trailer lines (0.36 in) before `ESC E`.
+- **T6 `--tape 18 "hello world"` (LSB-first, 64-line blank trailer, `ESC E` still sent):** **Success: readable, correctly oriented, clean curves; the final "d" and the earlier job's leftovers completed; a reasonably short tail.** A few stray missing dots (probably the head or ribbon; not investigated). **No cut.**
+  **Confirmed:** bit order within each byte is **LSB first** (the first dot is bit 0), because the same image went from scrambled to clean when only that and the trailer changed. The trailer was needed to flush the job's tail (**confirmed** by the "d" completing, though the two changes were made together).
+  **Confirmed (RhinoHelp.en, from the installer):** "Auto-cut ... only available when the RHINO 6500 printer is the currently selected printer." **The 6000 has no auto-cutter**; the task statement's claim was wrong for this model. Cutting is the keypad Cut button, so `ESC E` is not sent by default (`--cut` adds it). Whether `ESC E` does anything on a 6000 is **unknown**, and it was never observed to.
+
+## Current protocol (working)
+```
+ESC C 00         tape colour 0 (GPD: black on white)
+ESC D 10         16 bytes per raster line
+SYN + 16 bytes   one raster line (one 1/180" column along the tape); bit 0 (LSB) of byte 0 is the first dot;
+                 the 128-dot head is filled with the tape's printable band centred
+SYN + 16x00      x64 blank trailer lines, so the end of the job feeds out
+```
+Image x runs along the tape; text reads left to right. Open items: stray missing dots; other tape widths untested; whether `ESC A` bit meanings (`0x40` = idle) matter; whether `ESC D` / `ESC C` are even required.
