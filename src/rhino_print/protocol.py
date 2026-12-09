@@ -3,7 +3,7 @@
 HYPOTHESIS (docs/PROTOCOL.md): LabelManager-family ESC/SYN raster protocol.
   ESC C n   tape colour        ESC D n   bytes per line
   SYN data  one raster line    ESC E     cut      ESC A  status request
-Each raster line is one column of the image (across the tape), MSB = first dot.
+Each raster line is one column of the image (across the tape), bit order within a byte: see LSB_FIRST.
 """
 from __future__ import annotations
 
@@ -15,16 +15,27 @@ ESC = 0x1B
 SYN = 0x16
 
 
-def pack_column(bits: list[int], offset: int, width: int = HEAD_DOTS) -> bytes:
-    """Pack dots (1 = print) into width/8 bytes, MSB first, placed at `offset`."""
+LSB_FIRST = True  # T5: MSB-first scrambled glyphs in 8-dot bands; see docs/PROTOCOL.md
+TRAILER_LINES = 64  # blank lines appended so the tail of a job feeds out (T5)
+
+
+def pack_column(bits: list[int], offset: int, width: int = HEAD_DOTS,
+                lsb_first: bool | None = None) -> bytes:
+    """Pack dots (1 = print) into width/8 bytes, placed at `offset`.
+
+    Within each byte the first dot is the LSB if lsb_first (default LSB_FIRST), else the MSB.
+    """
+    if lsb_first is None:
+        lsb_first = LSB_FIRST
     if offset + len(bits) > width:
         raise ValueError("column does not fit in head width")
     padded = [0] * offset + list(bits) + [0] * (width - offset - len(bits))
     out = bytearray()
     for i in range(0, width, 8):
         v = 0
-        for b in padded[i:i + 8]:
-            v = (v << 1) | (1 if b else 0)
+        for k, b in enumerate(padded[i:i + 8]):
+            if b:
+                v |= (1 << k) if lsb_first else (0x80 >> k)
         out.append(v)
     return bytes(out)
 
@@ -41,13 +52,16 @@ def image_columns(img: Image.Image, tape: Tape) -> list[bytes]:
 
 
 def build_job(columns: list[bytes], tape_color: int = 0, cut: bool = True,
-              bytes_per_line: int = HEAD_BYTES) -> bytes:
+              bytes_per_line: int = HEAD_BYTES, trailer: int = TRAILER_LINES) -> bytes:
     out = bytearray([ESC, ord("C"), tape_color, ESC, ord("D"), bytes_per_line])
     for col in columns:
         if len(col) != bytes_per_line:
             raise ValueError("column length != bytes_per_line")
         out.append(SYN)
         out += col
+    for _ in range(trailer):
+        out.append(SYN)
+        out += bytes(bytes_per_line)
     if cut:
         out += bytes([ESC, ord("E")])
     return bytes(out)
