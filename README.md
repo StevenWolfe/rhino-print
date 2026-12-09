@@ -12,7 +12,7 @@ sudo install -m644 udev/99-rhino6000.rules /etc/udev/rules.d/
 sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=usbmisc
 ```
 
-The udev rule uses `TAG+="uaccess"`, so the logged-in desktop user can write to the `usblp` node (`/dev/usb/lpN`). The tool finds the node itself by USB ID. Re-plug the printer after installing the rule.
+The udev rule sets `GROUP="plugdev"` (plus `uaccess`), so members of `plugdev` can write to the `usblp` node (`/dev/usb/lpN`). The tool finds the node itself by USB ID. Re-plug the printer after installing the rule.
 
 ## Usage
 
