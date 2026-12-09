@@ -74,3 +74,16 @@ Read from `labelle/lib/devices/dymo_labeler.py`:
 Differences: labelle's head is 64 dots (8 bytes, for 12 mm tape) and the Rhino head is 128 dots (16 bytes). Labelle expects pyusb, status polling and chunking at 200 lines. We don't yet know whether the Rhino needs any of these. The raw command bytes remain unconfirmed until a print works or a USB capture is made. The first test prints are what will confirm or refute this.
 
 **Decision:** new repo (this one), not a labelle fork. The geometry differs and labelle has no Rhino support to extend.
+
+## Phase 4: implementation state (2026-12-09)
+
+`src/rhino_print/` implements the hypothesised stream: `ESC C 00`, `ESC D 10h`, then `SYN` + 16 bytes per raster line (one image column per line, MSB first, printable band centred on the 128-dot head), then `ESC E` to cut. Unit tests cover bit order, padding, centring, orientation and framing. The tests only check that the code matches the hypothesis, **not** that the printer agrees.
+
+## Phase 5: hardware test log
+
+No prints attempted yet. Planned order (each needs user approval):
+0. `rhino-print --status` (`ESC A`, no tape used) to see whether the printer replies.
+1. `--bar 40` (about 5.6 mm of tape).
+2. `--pattern` (about 38 mm).
+3. `"hello world"`.
+Open questions: lead and trail feed (the GPD says 75 dots), whether the Rhino wants chunked writes with status polling, tape alignment on the head, and which direction the image runs along the tape.

@@ -1,0 +1,2 @@
+# DYMO Rhino 6000: let the logged-in user write to the usblp node.
+SUBSYSTEM=="usbmisc", KERNEL=="lp[0-9]*", ATTRS{idVendor}=="0922", ATTRS{idProduct}=="0016", TAG+="uaccess"
