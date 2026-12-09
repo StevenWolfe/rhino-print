@@ -26,3 +26,51 @@ Not started. Needs the Rhino Connect installer or the standalone driver package 
 
 Hypothesis A: `Rhino.inf` is a Unidrv minidriver with a plain-text GPD.
 Hypothesis B: the protocol resembles the labelle LabelManager ESC raster protocol.
+
+## Phase 2: Windows driver mining (2026-12-09)
+
+Source: `rhino-connect/RHINOConnectSoftware-1.4.0.412.exe`. It unpacks with `7z` to an MSI, which unpacks to `RhinoSetup.cab`. Plain-text files from it are copied to `reference/`.
+
+Extracted but **not read or decompiled**: `rhino6000.dll`, `rhino6000mon.dll` (the Unidrv OEM render plugin and language monitor), `lmui.dll`, `RhinoExt.dll`, `RhinoPro.exe`, and `RP6000.bin` (1.5 MB, likely firmware, so left untouched).
+
+| Finding | Status |
+|---|---|
+| `Rhino.inf` v1.2.0.829 (2007-08-29) is a Unidrv minidriver. Hardware ID `USBPRINT\DYMORhino_600040BE` is the 6000, `..._650041AE` is the 6500. | **confirmed** (read `Rhino.inf`) |
+| Hypothesis A holds: there is a plain-text GPD, `Rhino6000.gpd`. | **confirmed** |
+| **The GPD has no command bytes for the raster stream.** `CmdStartDoc`, `CmdEndPage`, `CmdEndDoc`, `CmdEndJob`, `CmdSendBlockData`, the page-size selects and the label-width selects all have `*Cmd: ""`. The OEM plugin `rhino6000.dll` (registered in `Rhino6000.ini` as `OEMDriverFile1`, with `lmui.dll` as `OEMConfigFile1`) generates the byte stream. | **confirmed** (read GPD and INI) |
+| Only non-empty commands: tape colour `ESC C n` (`<1B>C<nn>`). n=0 black on white, 1 blue, 2 red, 3 silver, 4 yellow, 5 gold, 6 green, 7 fluorescent green, 8 fluorescent red, 9 white on clear, 10 white on black, 11 blue on white, 12 red on white. | **confirmed** (GPD text) |
+| The GPD labels its custom features "LM400 Custom Features", so the firmware is derived from the LabelManager 400 family. | **confirmed** (GPD comment). The protocol implication is a **hypothesis**. |
+| `*MasterUnits` is 180x180 dpi. `*OutputDataFormat: H_BYTE` (horizontal bytes). Orientation defaults to `LANDSCAPE_CC270`, so the page is rotated 270° and the tape runs along the page's long axis. `*RotateRaster?: FALSE`. | **confirmed** (GPD) |
+| Max printable width across the tape is 128 dots (`MaxPrintableWidth`), which is 16 bytes and 18.06 mm. Top and bottom margins are 75 dots (10.6 mm) each. The minimum length is 152 dots and the maximum is 32000. | **confirmed** (GPD) |
+
+Tape geometry, in dots at 180 dpi, from the `PaperSize` options:
+
+| Tape | Tape width | Printable | Origin | Head offset (128-dot head) |
+|---|---|---|---|---|
+| 6 mm | 44 | 38 | 3 | 45 |
+| 9 mm | 64 | 50 | 7 | 39 |
+| 12 mm | 86 | 68 | 9 | 30 |
+| 18 mm | 136 | 112 | 12 | 8 |
+| 24 mm | 170 | 128 | 21 | 0 |
+
+Head offset = tape-width/2 centred in a 170-dot frame, plus origin, minus 21. In every row the printable band is centred on the 128-dot head. This is a **hypothesis** derived from the numbers. It is consistent across all five widths. The task statement lists a 19 mm tape, but the GPD says 18 mm, so I'm using 18 mm until measured.
+
+The Rhino 6500 GPD differs from the 6000 only in names and an added `CutOptions` feature (cut at page end vs chain marks). **confirmed** (diff).
+
+### Comparison with labelle's LabelManager protocol
+
+Read from `labelle/lib/devices/dymo_labeler.py`:
+
+| Command | labelle | Rhino status |
+|---|---|---|
+| `ESC A` | status request | **hypothesis** (not yet tried) |
+| `ESC B n` | dot tab (bias, in bytes) | **hypothesis** |
+| `ESC C n` | tape colour | **confirmed** to exist in the Rhino GPD |
+| `ESC D n` | bytes per line | **hypothesis** |
+| `ESC E` | cut | **hypothesis** |
+| `SYN` (0x16) + n bytes | one raster line (one tape-length column), MSB first | **hypothesis** |
+| `SYN` x N | N blank lines | **hypothesis** |
+
+Differences: labelle's head is 64 dots (8 bytes, for 12 mm tape) and the Rhino head is 128 dots (16 bytes). Labelle expects pyusb, status polling and chunking at 200 lines. We don't yet know whether the Rhino needs any of these. The raw command bytes remain unconfirmed until a print works or a USB capture is made. The first test prints are what will confirm or refute this.
+
+**Decision:** new repo (this one), not a labelle fork. The geometry differs and labelle has no Rhino support to extend.
