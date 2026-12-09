@@ -87,3 +87,6 @@ No prints attempted yet. Planned order (each needs user approval):
 2. `--pattern` (about 38 mm).
 3. `"hello world"`.
 Open questions: lead and trail feed (the GPD says 75 dots), whether the Rhino wants chunked writes with status polling, tape alignment on the head, and which direction the image runs along the tape.
+
+### Test log
+- **T0 `rhino-print --status` (2026-12-09):** sent `1b 41` (`ESC A`) over `/dev/usb/lp3`; reply was a single byte `0x40`. **Confirmed:** the printer answers `ESC A` with a status byte, so this much of the LabelManager-style protocol is plausible. Meaning of `0x40` is **unknown** (probably "idle/ready", with other bits for errors; need more samples, e.g. with no tape or cover open). Not yet shown that `ESC A` is special rather than any input being answered. No tape used.
