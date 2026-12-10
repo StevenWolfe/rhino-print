@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "rhino6000-print"
 version = "0.0.1"
 description = "Experimental Linux printing tool for the DYMO Rhino 6000 label printer"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = ["Pillow>=10"]
 
 [project.optional-dependencies]

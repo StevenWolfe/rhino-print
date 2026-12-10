@@ -23,7 +23,7 @@ rhino-print --tape 18 "hello world" --dry-run --out job.bin # no printing
 - Never send firmware, flash or maintenance traffic. `rhino-connect/RP6000.bin` (inside the installer) is probably firmware: don't read or send it.
 - No decompiling or disassembling DYMO binaries. Use only plain-text driver files, USB descriptors, the IEEE-1284 ID and observed behaviour. The extracted files kept in `reference/` are `Rhino.inf`, `Rhino6000.gpd`, `Rhino6500.gpd`, `Rhino6000.ini`.
 - Change one print variable at a time and log each attempt in `docs/PROTOCOL.md`.
-- `origin` is GitHub (`StevenWolfe/rhino-print`, the public primary); `gitea` is the archived former primary (`git.lobot.io/steve/rhino-print`). Direct commits to `main` are fine for now. No binaries in `main`: the DYMO installer was removed from history, and the full original history including the installer (git-lfs) is on the `archive/with-installer` branch. The old issues live on the archived Gitea repo.
+- `origin` is GitHub (`StevenWolfe/rhino-print`, the public primary); `gitea` is the archived former primary (`git.lobot.io/steve/rhino-print`). Direct commits to `main` are fine for now. No binaries in `main`: the DYMO installer was removed from history, and the full original history including the installer (git-lfs) is on the `archive/with-installer` branch. Issues are tracked on GitHub (`gh`); the Gitea repo is archived and read-only. Never push `archive/with-installer` to GitHub (it was deleted there on purpose).
 
 ## Architecture
 
