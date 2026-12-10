@@ -75,7 +75,7 @@ Differences: labelle's head is 64 dots (8 bytes, for 12 mm tape) and the Rhino h
 
 **Decision:** new repo (this one), not a labelle fork. The geometry differs and labelle has no Rhino support to extend.
 
-## Phase 4: implementation state (2026-12-09)
+## Phase 4: implementation state (2026-12-09; the first version, superseded by "Current protocol" below)
 
 `src/rhino_print/` implements the hypothesised stream: `ESC C 00`, `ESC D 10h`, then `SYN` + 16 bytes per raster line (one image column per line, MSB first, printable band centred on the 128-dot head), then `ESC E` to cut. Unit tests cover bit order, padding, centring, orientation and framing. The tests only check that the code matches the hypothesis, **not** that the printer agrees.
 
@@ -88,7 +88,7 @@ No prints attempted yet. Planned order (each needs user approval):
 3. `"hello world"`.
 Open questions: lead and trail feed (the GPD says 75 dots), whether the Rhino wants chunked writes with status polling, tape alignment on the head, and which direction the image runs along the tape.
 
-### Test log
+### Test log (T1 and T2 were run before the bit order was fixed in T6)
 - **T0 `rhino-print --status` (2026-12-09):** sent `1b 41` (`ESC A`) over `/dev/usb/lp3`; reply was a single byte `0x40`. **Confirmed:** the printer answers `ESC A` with a status byte, so this much of the LabelManager-style protocol is plausible. Meaning of `0x40` is **unknown** (probably "idle/ready", with other bits for errors; need more samples, e.g. with no tape or cover open). Not yet shown that `ESC A` is special rather than any input being answered. No tape used.
 - **T1 `--tape 18 --bar 40` (2026-12-09), 19 mm (3/4") tape loaded:** 688 bytes (`ESC C 0`, `ESC D 16`, 40x `SYN`+16 bytes, `ESC E`). Result: **nothing printed, no cut.** The display showed "PC connected" for about 1 s. Status byte after: `0x40`. The printer accepted the job but did nothing visible. The cause is **unknown**; the leading hypothesis is a minimum label length (40 lines is 5.6 mm; the GPD's custom-size minimum is 152 dots). Another possibility is that `ESC E` isn't what triggers the print or cut.
 - **T2 `rhino-print hi` (default `--tape 12` geometry: 68-dot band, offset 30, on 19 mm tape), 81 lines + `ESC E`:** **printed a "slightly messy" "hi", and did not cut.** **Confirmed:** `ESC D`/`SYN` + 16-byte raster lines print. So the line format is right in broad terms. **Not confirmed:** `ESC E` as a cut (no cut in T2). It's still unknown why T1 didn't print, whether the "messy" quality is orientation, bit-order or offset, and why T1 and T2 behaved differently.
@@ -113,3 +113,8 @@ SYN + 16 bytes   one raster line (one 1/180" column along the tape); bit 0 (LSB)
 SYN + 16x00      x64 blank trailer lines, so the end of the job feeds out
 ```
 Image x runs along the tape; text reads left to right. Open items: stray missing dots; other tape widths untested; whether `ESC A` bit meanings (`0x40` = idle) matter; whether `ESC D` / `ESC C` are even required.
+- **T7 `--tape 18 --rotate 90 01 02` (rotated 90 deg CCW, blocks 90 lines apart, 64-line trailer, no `ESC E`):** **Success.** Both numbers readable, filling the tape width, reading bottom to top; ink clean; gap measured about 1/32" over 1/2" (close enough). **Confirmed:** rotated text works with no new protocol bytes (it is an image transform).
+
+## State at end of first session (2026-12-09)
+Working: text, rotated text, solid bar and test pattern on **19 mm tape only**. Not done / open (Gitea issues): other tape widths (#1), cable wraps and other tape types (#2), status byte decoding (#3), whether `ESC C`/`ESC D` are required, stray missing dots, trailer length (#4). Cutting is manual (keypad button). The plan's "prints and cuts" goal is therefore met only as "prints"; the 6000 has no auto-cutter. The 18 mm entry in the GPD is the 19 mm (3/4") tape.
+

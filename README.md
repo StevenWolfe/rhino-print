@@ -4,7 +4,7 @@ Experimental Linux tool for the **DYMO Rhino 6000** (USB `0922:0016`) label prin
 
 **Status: prints text on a Rhino 6000** (confirmed on hardware, 19 mm tape). The protocol is a LabelManager-style `ESC C`/`ESC D`/`SYN` raster stream.
 
-**Cutting is manual**: the Rhino 6000 has a keypad Cut button and no auto-cutter (auto-cut is a 6500 feature), so press Cut after a print. Printing leaves a short blank tail, so the end of the text clears the cutter. Only the 19 mm tape (`--tape 18`) has been tested. See [docs/PROTOCOL.md](docs/PROTOCOL.md) for what is confirmed and what isn't, plus a log of every test print.
+**Cutting is manual**: the Rhino 6000 has a keypad Cut button and no auto-cutter (auto-cut is a 6500 feature), so press Cut after a print. Printing leaves a short blank tail, so the end of the text clears the cutter. Only the 19 mm tape (`--tape 18`) has been tested; other widths are in the issue tracker. See [docs/PROTOCOL.md](docs/PROTOCOL.md) for what is confirmed and what isn't, plus a log of every test print.
 
 ## Install
 
@@ -20,9 +20,11 @@ The udev rule sets `GROUP="plugdev"` (plus `uaccess`), so members of `plugdev` c
 
 ```sh
 rhino-print --tape 18 "hello world"                    # print (tape: 6, 9, 12, 18 [=19 mm / 3/4"], 24 mm)
-rhino-print --tape 12 "hello" --dry-run --out job.bin  # write the bytes, don't print
-rhino-print --tape 12 --bar 40                         # test: solid bar, 40 lines (~5.6 mm)
-rhino-print --tape 12 --pattern                        # test: alternating bars + diagonal
+rhino-print --tape 18 --rotate 90 01 02                # rotated blocks 1/2" apart (--gap-mm)
+rhino-print --tape 18 "hello" --dry-run --out job.bin  # write the bytes, don't print
+rhino-print --tape 18 --bar 160                        # test: solid bar, 160 lines (~22.6 mm)
+rhino-print --tape 18 --pattern                        # test: alternating bars + diagonal
+rhino-print --tape 18 "hi" --cut                       # also send ESC E (no effect on a 6000)
 rhino-print --status                                   # send ESC A, show the reply (no print)
 ```
 

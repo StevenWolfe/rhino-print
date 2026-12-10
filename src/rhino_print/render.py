@@ -30,3 +30,34 @@ def render_text(text: str, tape: Tape, pad: int = 8) -> Image.Image:
     img = Image.new("1", (r - l + 2 * pad, h), 1)
     ImageDraw.Draw(img).text((pad - l, (h - (b - t)) // 2 - t), text, font=font, fill=0)
     return img
+
+
+def render_rotated(text: str, tape: Tape, direction: int = 90) -> Image.Image:
+    """Text turned 90 deg so it runs ACROSS the tape (fits the printable band).
+
+    direction 90 = counter-clockwise (reads bottom-to-top), 270 = clockwise.
+    Returns a mode-'1' image of height tape.printable.
+    """
+    w = tape.printable
+    size = w
+    while size > 8:
+        font = _font(size)
+        l, t, r, b = font.getbbox(text)
+        if r - l <= w:
+            break
+        size -= 1
+    l, t, r, b = font.getbbox(text)
+    img = Image.new("1", (w, b - t + 2 * 4), 1)
+    ImageDraw.Draw(img).text(((w - (r - l)) // 2 - l, 4 - t), text, font=font, fill=0)
+    return img.rotate(direction, expand=True)
+
+
+def join_with_gap(images: list[Image.Image], gap_px: int) -> Image.Image:
+    """Place images end to end along the tape, separated by gap_px blank lines."""
+    h = images[0].height
+    out = Image.new("1", (sum(i.width for i in images) + gap_px * (len(images) - 1), h), 1)
+    x = 0
+    for i in images:
+        out.paste(i, (x, 0))
+        x += i.width + gap_px
+    return out

@@ -5,12 +5,14 @@ import sys
 
 from . import device, protocol
 from .geometry import TAPES, get_tape
-from .render import render_text
+from .render import join_with_gap, render_rotated, render_text
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="rhino-print", description="Experimental DYMO Rhino 6000 printing")
-    p.add_argument("text", nargs="?", help="text to print")
+    p.add_argument("text", nargs="*", help="text to print (several words = several blocks with --rotate)")
+    p.add_argument("--rotate", type=int, choices=(90, 270), help="turn each TEXT argument 90 deg so it runs across the tape")
+    p.add_argument("--gap-mm", type=float, default=12.7, help="gap between rotated blocks (default 12.7 = 1/2 inch)")
     p.add_argument("--tape", type=int, default=12, choices=sorted(TAPES), help="tape width in mm")
     p.add_argument("--dry-run", action="store_true", help="build the job but don't print")
     p.add_argument("--out", help="with --dry-run: write job bytes to this file")
@@ -32,7 +34,12 @@ def main(argv: list[str] | None = None) -> int:
     elif a.pattern:
         cols = protocol.test_pattern(tape)
     elif a.text:
-        cols = protocol.image_columns(render_text(a.text, tape), tape)
+        if a.rotate:
+            imgs = [render_rotated(t, tape, a.rotate) for t in a.text]
+            img = join_with_gap(imgs, round(a.gap_mm / 25.4 * 180))
+        else:
+            img = render_text(" ".join(a.text), tape)
+        cols = protocol.image_columns(img, tape)
     else:
         p.error("give TEXT, --bar, --pattern or --status")
     job = protocol.build_job(cols, cut=a.cut)

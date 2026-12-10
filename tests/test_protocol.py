@@ -57,3 +57,13 @@ def test_text_dry_run(tmp_path):
     assert data.startswith(b"\x1bC\x00\x1bD\x10") and not data.endswith(b"\x1bE")
     assert (len(data) - 6) % 17 == 0
     assert data[-17:] == b"\x16" + bytes(16)  # trailer
+
+
+def test_rotated_blocks_and_gap():
+    from rhino_print.render import join_with_gap, render_rotated
+    t = get_tape(18)
+    a, b = render_rotated("01", t), render_rotated("02", t)
+    assert a.height == b.height == t.printable
+    img = join_with_gap([a, b], 90)
+    assert img.width == a.width + b.width + 90 and img.height == t.printable
+    assert all(img.getpixel((a.width + i, y)) == 1 for i in range(90) for y in range(0, t.printable, 7))
