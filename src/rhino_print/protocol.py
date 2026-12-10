@@ -16,7 +16,7 @@ SYN = 0x16
 
 
 LSB_FIRST = True  # T5: MSB-first scrambled glyphs in 8-dot bands; see docs/PROTOCOL.md
-TRAILER_LINES = 64  # blank lines appended so the tail of a job feeds out (T5)
+TRAILER_LINES = 96  # blank lines appended so the tail of a job feeds out (T5; 64 clipped ink at the very end, T8)
 
 
 def pack_column(bits: list[int], offset: int, width: int = HEAD_DOTS,

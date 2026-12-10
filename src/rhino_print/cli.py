@@ -17,6 +17,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--dry-run", action="store_true", help="build the job but don't print")
     p.add_argument("--out", help="with --dry-run: write job bytes to this file")
     p.add_argument("--device", help="device node (default: auto-detect)")
+    p.add_argument("--trailer", type=int, default=protocol.TRAILER_LINES, help="blank lines after the image (default %(default)s)")
     p.add_argument("--cut", action="store_true",
                    help="append ESC E (LabelManager cut; has no effect on a 6000 -- cut is manual)")
     p.add_argument("--bar", type=int, metavar="LINES", help="test: print a solid bar of LINES lines")
@@ -45,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
         cols = protocol.image_columns(img, tape)
     else:
         p.error("give TEXT, --bar, --rect, --pattern or --status")
-    job = protocol.build_job(cols, cut=a.cut)
+    job = protocol.build_job(cols, cut=a.cut, trailer=a.trailer)
 
     if a.dry_run:
         if a.out:
