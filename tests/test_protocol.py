@@ -67,3 +67,12 @@ def test_rotated_blocks_and_gap():
     img = join_with_gap([a, b], 90)
     assert img.width == a.width + b.width + 90 and img.height == t.printable
     assert all(img.getpixel((a.width + i, y)) == 1 for i in range(90) for y in range(0, t.printable, 7))
+
+
+def test_rect_dimensions():
+    from rhino_print.render import render_rect
+    t = get_tape(18)
+    img = render_rect(300, t)
+    assert img.size == (300, t.printable)
+    assert img.getpixel((0, 50)) == 0 and img.getpixel((299, 50)) == 0 and img.getpixel((150, 50)) == 1
+    assert img.getpixel((150, 0)) == 0 and img.getpixel((150, t.printable - 1)) == 0

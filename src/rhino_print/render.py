@@ -61,3 +61,11 @@ def join_with_gap(images: list[Image.Image], gap_px: int) -> Image.Image:
         out.paste(i, (x, 0))
         x += i.width + gap_px
     return out
+
+
+def render_rect(length: int, tape: Tape, line: int = 2) -> Image.Image:
+    """Outline rectangle `length` dots along the tape, full printable band across."""
+    from PIL import ImageDraw
+    img = Image.new("1", (length, tape.printable), 1)
+    ImageDraw.Draw(img).rectangle((0, 0, length - 1, tape.printable - 1), outline=0, width=line)
+    return img

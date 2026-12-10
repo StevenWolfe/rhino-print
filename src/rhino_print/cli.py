@@ -5,7 +5,7 @@ import sys
 
 from . import device, protocol
 from .geometry import TAPES, get_tape
-from .render import join_with_gap, render_rotated, render_text
+from .render import join_with_gap, render_rect, render_rotated, render_text
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -20,6 +20,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--cut", action="store_true",
                    help="append ESC E (LabelManager cut; has no effect on a 6000 -- cut is manual)")
     p.add_argument("--bar", type=int, metavar="LINES", help="test: print a solid bar of LINES lines")
+    p.add_argument("--rect", type=int, metavar="DOTS", help="calibration: outline rectangle DOTS long, full band wide")
     p.add_argument("--pattern", action="store_true", help="test: bars + diagonal")
     p.add_argument("--status", action="store_true", help="send ESC A and print the reply (no print)")
     a = p.parse_args(argv)
@@ -31,6 +32,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.bar:
         cols = protocol.solid_bar(tape, a.bar)
+    elif a.rect:
+        cols = protocol.image_columns(render_rect(a.rect, tape), tape)
     elif a.pattern:
         cols = protocol.test_pattern(tape)
     elif a.text:
@@ -41,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
             img = render_text(" ".join(a.text), tape)
         cols = protocol.image_columns(img, tape)
     else:
-        p.error("give TEXT, --bar, --pattern or --status")
+        p.error("give TEXT, --bar, --rect, --pattern or --status")
     job = protocol.build_job(cols, cut=a.cut)
 
     if a.dry_run:
