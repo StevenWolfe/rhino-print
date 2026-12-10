@@ -38,4 +38,4 @@ rhino-print --status                                   # send ESC A, show the re
 
 - `src/rhino_print/` has `geometry.py` (tape dots from the GPD), `render.py`, `protocol.py`, `device.py` and `cli.py`.
 - `reference/` has the plain-text driver files (`Rhino.inf`, `Rhino6000.gpd`, ...) from DYMO's Rhino Connect.
-- `rhino-connect/` has the original installer, stored with git-lfs.
+- `rhino-connect/` (git-ignored) is where you can put DYMO's Rhino Connect 1.4.0.412 installer if you want to re-extract the driver files. It is not distributed here (DYMO's copyrighted software). SHA-256 of the one used: `149b8d82c67ac70657876cd94500e3b7e7c4bec4b9de17a48c170263d3a37158`.
