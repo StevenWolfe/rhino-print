@@ -5,7 +5,7 @@ import sys
 
 from . import device, protocol
 from .geometry import TAPES, get_tape
-from .render import join_with_gap, render_rect, render_rotated, render_text
+from .render import join_with_gap, load_image, render_rect, render_rotated, render_text
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -14,6 +14,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--rotate", type=int, choices=(90, 270), help="turn each TEXT argument 90 deg so it runs across the tape")
     p.add_argument("--gap-mm", type=float, default=12.7, help="gap between rotated blocks (default 12.7 = 1/2 inch)")
     p.add_argument("--tape", type=int, default=12, choices=sorted(TAPES), help="tape width in mm")
+    p.add_argument("--image", metavar="PATH",
+                   help="print an image: height must be the tape's printable dots, width runs along the tape (180 dpi)")
     p.add_argument("--dry-run", action="store_true", help="build the job but don't print")
     p.add_argument("--out", help="with --dry-run: write job bytes to this file")
     p.add_argument("--device", help="device node (default: auto-detect)")
@@ -37,6 +39,11 @@ def main(argv: list[str] | None = None) -> int:
         cols = protocol.image_columns(render_rect(a.rect, tape), tape)
     elif a.pattern:
         cols = protocol.test_pattern(tape)
+    elif a.image:
+        try:
+            cols = protocol.image_columns(load_image(a.image), tape)
+        except (OSError, ValueError) as e:
+            p.error(str(e))
     elif a.text:
         if a.rotate:
             imgs = [render_rotated(t, tape, a.rotate) for t in a.text]
@@ -45,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
             img = render_text(" ".join(a.text), tape)
         cols = protocol.image_columns(img, tape)
     else:
-        p.error("give TEXT, --bar, --rect, --pattern or --status")
+        p.error("give TEXT, --image, --bar, --rect, --pattern or --status")
     job = protocol.build_job(cols, cut=a.cut, trailer=a.trailer)
 
     if a.dry_run:

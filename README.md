@@ -21,6 +21,7 @@ The udev rule sets `GROUP="plugdev"` (plus `uaccess`), so members of `plugdev` c
 ```sh
 rhino-print --tape 18 "hello world"                    # print (tape: 6, 9, 12, 18 [=19 mm / 3/4"], 24 mm)
 rhino-print --tape 18 --rotate 90 01 02                # rotated blocks 1/2" apart (--gap-mm)
+rhino-print --tape 18 --image label.png              # 1-bit art, 112 px tall for 3/4" tape
 rhino-print --tape 18 "hello" --dry-run --out job.bin  # write the bytes, don't print
 rhino-print --tape 18 --bar 160                        # test: solid bar, 160 lines (~22.6 mm)
 rhino-print --tape 18 --pattern                        # test: alternating bars + diagonal

@@ -27,7 +27,7 @@ rhino-print --tape 18 "hello world" --dry-run --out job.bin # no printing
 
 ## Architecture
 
-Data flow: `render.py` (text -> 1-bit Pillow image) -> `protocol.py` (image -> bytes) -> `device.py` (write to the usblp node). `cli.py` wires them and handles `--dry-run`, `--bar`, `--pattern`, `--status`, `--rotate`.
+Data flow: `render.py` (text -> 1-bit Pillow image) -> `protocol.py` (image -> bytes) -> `device.py` (write to the usblp node). `cli.py` wires them and handles `--dry-run`, `--bar`, `--pattern`, `--status`, `--rotate`, `--image`.
 
 Things that take more than one file to see:
 

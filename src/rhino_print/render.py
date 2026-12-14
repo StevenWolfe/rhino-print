@@ -69,3 +69,11 @@ def render_rect(length: int, tape: Tape, line: int = 2) -> Image.Image:
     img = Image.new("1", (length, tape.printable), 1)
     ImageDraw.Draw(img).rectangle((0, 0, length - 1, tape.printable - 1), outline=0, width=line)
     return img
+
+
+def load_image(path: str) -> Image.Image:
+    """Read an image file as mode '1' by threshold (no dithering); transparency is white."""
+    with Image.open(path) as src:
+        rgba = src.convert("RGBA")
+    flat = Image.alpha_composite(Image.new("RGBA", rgba.size, "white"), rgba)
+    return flat.convert("L").point(lambda v: 255 if v >= 128 else 0).convert("1", dither=Image.Dither.NONE)
