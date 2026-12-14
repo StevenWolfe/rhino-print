@@ -16,7 +16,9 @@ SYN = 0x16
 
 
 LSB_FIRST = True  # T5: MSB-first scrambled glyphs in 8-dot bands; see docs/PROTOCOL.md
-TRAILER_LINES = 64  # blank lines appended so the tail of a job feeds out (T5/T6)
+# Blank lines appended so the tail of a job feeds out (T5/T6). 108 is twice the measured
+# head-to-cutter distance, so the blank tape matches at both ends (T11/T12).
+TRAILER_LINES = 108
 
 
 def pack_column(bits: list[int], offset: int, width: int = HEAD_DOTS,
