@@ -14,7 +14,7 @@ def test_load_image_thresholds_and_flattens_alpha(tmp_path):
 
 
 def test_cli_image_dry_run(tmp_path):
-    Image.new("1", (10, 112), 0).save(tmp_path / "a.png")
+    Image.new("1", (10, 126), 0).save(tmp_path / "a.png")
     out = tmp_path / "job.bin"
     assert cli.main(["--tape", "18", "--image", str(tmp_path / "a.png"), "--dry-run", "--out", str(out)]) == 0
     assert out.read_bytes().count(protocol.SYN) >= 10
