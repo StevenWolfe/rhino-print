@@ -69,6 +69,15 @@ def build_job(columns: list[bytes], tape_color: int = 0, cut: bool = False,
     return bytes(out)
 
 
+def feed_job(trailer: int = TRAILER_LINES) -> bytes:
+    """Blank tape, to push out what an interrupted job left behind.
+
+    The leading NULs finish a raster line that was cut off mid-way (HYPOTHESIS: not yet
+    tried on an interrupted printer, nor that stray NULs are otherwise ignored).
+    """
+    return bytes(HEAD_BYTES) + build_job([], trailer=trailer)
+
+
 def status_request() -> bytes:
     return bytes([ESC, ord("A")])
 

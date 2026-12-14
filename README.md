@@ -26,8 +26,11 @@ rhino-print --tape 18 "hello" --dry-run --out job.bin  # write the bytes, don't 
 rhino-print --tape 18 --bar 160                        # test: solid bar, 160 lines (~22.6 mm)
 rhino-print --tape 18 --pattern                        # test: alternating bars + diagonal
 rhino-print --tape 18 "hi" --cut                       # also send ESC E (no effect on a 6000)
+rhino-print --tape 18 --feed                           # feed blank tape (~15 mm), e.g. after a failed print
 rhino-print --status                                   # send ESC A, show the reply (no print)
 ```
+
+**Just after plug-in,** CUPS probes the printer and briefly takes it away from the driver, so `rhino-print` waits until it has been connected for 10 seconds. If a write fails anyway, it feeds the tape clear: press Cut and print again. It does not reprint by itself.
 
 ## Calibration
 

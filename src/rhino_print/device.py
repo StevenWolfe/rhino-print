@@ -4,8 +4,17 @@ from __future__ import annotations
 import glob
 import os
 import select
+import sys
+import time
 
 VID_PID = ("0922", "0016")
+# About 5 s after plug-in, CUPS probes the printer and takes it from usblp for a moment,
+# which kills a write in progress. Don't start one before then.
+SETTLE_S = 10.0
+
+
+class PrintInterrupted(OSError):
+    """A write failed after the device was opened, so part of the job may have printed."""
 
 
 def find_device() -> str:
@@ -22,12 +31,51 @@ def find_device() -> str:
     raise FileNotFoundError("Rhino 6000 (0922:0016) not found via usblp")
 
 
+def connected_seconds(path: str) -> float | None:
+    """Seconds since the printer behind `path` was plugged in, or None if unknown."""
+    usb = os.path.dirname(os.path.realpath(f"/sys/class/usbmisc/{os.path.basename(path)}/device"))
+    try:
+        with open(os.path.join(usb, "power", "connected_duration")) as f:
+            return int(f.read()) / 1000
+    except (OSError, ValueError):
+        return None
+
+
+def wait_until_ready(path: str | None = None, reappear: float = 0) -> str:
+    """Return the device node, once it has been connected for SETTLE_S.
+
+    A missing printer is an error, unless `reappear` gives it that many seconds to come back.
+    """
+    deadline = time.monotonic() + reappear
+    told = False
+    while True:
+        try:
+            node = path or find_device()
+            if not os.path.exists(node):
+                raise FileNotFoundError(f"{node} does not exist")
+        except FileNotFoundError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.5)
+            continue
+        age = connected_seconds(node)
+        if age is None or age >= SETTLE_S:
+            return node
+        if not told:
+            print("rhino-print: printer was just connected; waiting for it to settle...", file=sys.stderr)
+            told = True
+        time.sleep(min(SETTLE_S - age, 1.0))
+
+
 def write(path: str, data: bytes) -> None:
     fd = os.open(path, os.O_WRONLY)
     try:
         view = memoryview(data)
         while view:
-            view = view[os.write(fd, view):]
+            try:
+                view = view[os.write(fd, view):]
+            except OSError as e:
+                raise PrintInterrupted(e.errno, e.strerror, path) from e
     finally:
         os.close(fd)
 

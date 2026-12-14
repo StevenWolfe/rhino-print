@@ -104,6 +104,10 @@ Open questions: lead and trail feed (the GPD says 75 dots), whether the Rhino wa
   **Confirmed:** bit order within each byte is **LSB first** (the first dot is bit 0), because the same image went from scrambled to clean when only that and the trailer changed. The trailer was needed to flush the job's tail (**confirmed** by the "d" completing, though the two changes were made together).
   **Confirmed (RhinoHelp.en, from the installer):** "Auto-cut ... only available when the RHINO 6500 printer is the currently selected printer." **The 6000 has no auto-cutter**; the task statement's claim was wrong for this model. Cutting is the keypad Cut button, so `ESC E` is not sent by default (`--cut` adds it). Whether `ESC E` does anything on a 6000 is **unknown**, and it was never observed to.
 
+### Interrupted print just after plug-in (2026-12-14)
+
+A print started about 5 s after the printer was plugged in put out a very short piece of tape, then `os.write` failed with `EIO`; the same command worked on a second try. Kernel log: `usblp3: nonzero write bulk status received: -108`, `usblp3: removed`, then re-added. At that second AppArmor logged the CUPS `usb` backend (probing for `udev-configure-printer`). **Hypothesis:** the backend detaches `usblp` to probe, killing the write; the same remove and re-add appears about 5 s after every plug-in. `rhino-print` now waits for 10 s of `power/connected_duration`, and after a failed write sends a feed job (16 NULs, then 108 blank lines). The feed has **not yet been tried** on a real interrupted print.
+
 ## Current protocol (working)
 ```
 ESC C 00         tape colour 0 (GPD: black on white)
