@@ -29,7 +29,7 @@ Hypothesis B: the protocol resembles the labelle LabelManager ESC raster protoco
 
 ## Phase 2: Windows driver mining (2026-12-09)
 
-Source: `rhino-connect/RHINOConnectSoftware-1.4.0.412.exe` (SHA-256 `149b8d82c67ac70657876cd94500e3b7e7c4bec4b9de17a48c170263d3a37158`, 93,382,824 bytes; not in `main`, kept on Gitea branch `archive/with-installer`). It unpacks with `7z` to an MSI, which unpacks to `RhinoSetup.cab`. Plain-text files from it are copied to `reference/`.
+Source: `rhino-connect/RHINOConnectSoftware-1.4.0.412.exe` (SHA-256 `149b8d82c67ac70657876cd94500e3b7e7c4bec4b9de17a48c170263d3a37158`, 93,382,824 bytes; not distributed with this repo). It unpacks with `7z` to an MSI, which unpacks to `RhinoSetup.cab`. The findings below come from its plain-text files. Those files are DYMO's and are not included here; extract them from the installer to check a finding.
 
 Extracted but **not read or decompiled**: `rhino6000.dll`, `rhino6000mon.dll` (the Unidrv OEM render plugin and language monitor), `lmui.dll`, `RhinoExt.dll`, `RhinoPro.exe`, and `RP6000.bin` (1.5 MB, likely firmware, so left untouched).
 

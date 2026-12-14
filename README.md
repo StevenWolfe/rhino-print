@@ -58,9 +58,8 @@ Record what you find in [docs/PROTOCOL.md](docs/PROTOCOL.md) and adjust `TAPES` 
 ## Layout
 
 - `src/rhino_print/` has `geometry.py` (tape dots from the GPD), `render.py`, `protocol.py`, `device.py` and `cli.py`.
-- `reference/` has the plain-text driver files (`Rhino.inf`, `Rhino6000.gpd`, ...) from DYMO's Rhino Connect.
 - `rhino-connect/` (git-ignored) is where you can put DYMO's Rhino Connect 1.4.0.412 installer if you want to re-extract the driver files. It is not distributed here (DYMO's copyrighted software). SHA-256 of the one used: `149b8d82c67ac70657876cd94500e3b7e7c4bec4b9de17a48c170263d3a37158`.
 
 ## License
 
-The code, tests and documentation are MIT licensed (see `LICENSE`). **Exception:** the files in `reference/` are copied unmodified from DYMO's Rhino Connect driver package and remain the property of DYMO Corporation; they are included only for interoperability reference and are not covered by the MIT license. This project is not affiliated with or endorsed by DYMO.
+The code, tests and documentation are MIT licensed (see `LICENSE`). DYMO's driver files are not included; [docs/PROTOCOL.md](docs/PROTOCOL.md) says where the findings came from. This project is not affiliated with or endorsed by DYMO.

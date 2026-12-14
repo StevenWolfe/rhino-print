@@ -2,6 +2,6 @@ __pycache__/
 *.egg-info/
 .venv/
 *.bin
-!reference/**
+reference/
 rhino-connect/
 calibration*.png
